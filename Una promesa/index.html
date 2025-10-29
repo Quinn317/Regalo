@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mi regalo</title>
+  <style>
+    :root{
+      --bg:#fff8f5;
+      --card:#fffdfb;
+      --accent:#d9b9a3;
+      --accent2:#f6e8e5;
+      --green:#cfe7d6;
+      --text:#4a3b35;
+      --muted:#7b6b64;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:"Helvetica Neue",Arial,sans-serif;
+      background:linear-gradient(180deg,#fffefc 0%,#fff6f2 50%,#f9fbf9 100%);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      overflow:hidden;
+    }
+    .smile-btn {
+  background: var(--green);
+  color: var(--text);
+  box-shadow: 0 6px 12px rgba(120,150,140,0.08);
+  font-weight: 600;
+  transition: transform .2s ease, background .3s;
+}
+.smile-btn:hover {
+  background: #d9f0dd;
+  transform: scale(1.05);
+}
+    .scene{position:fixed;inset:0;pointer-events:none;z-index:0;}
+    .heart {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  transform: rotate(-45deg);
+  opacity: .9;
+  background: linear-gradient(180deg, #ff4d6d, #ff1e4a); /* ❤️ rojo degradado */
+  border-radius: 6px;
+  animation: floatUp linear infinite;
+}
+.heart:before,
+.heart:after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  background: inherit;
+  border-radius: 50%;
+}
+.heart:before { top: -14px; left: 0; }
+.heart:after { left: 14px; top: 0; }
+    .heart:before,.heart:after{content:"";position:absolute;width:28px;height:28px;background:inherit;border-radius:50%;}
+    .heart:before{top:-14px;left:0;}
+    .heart:after{left:14px;top:0;}
+    @keyframes floatUp{
+      0%{transform:translateY(120vh) rotate(-20deg) scale(.8);opacity:0;}
+      10%{opacity:1;}
+      100%{transform:translateY(-20vh) rotate(20deg) scale(1.1);opacity:0;}
+    }
+    .container{position:relative;z-index:2;width:100%;max-width:920px;margin:auto;padding:24px;display:grid;place-items:center;gap:20px;}
+    .card{width:100%;background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(70,50,40,0.08);padding:28px;backdrop-filter:blur(6px);border:1px solid rgba(110,90,80,0.06);}
+    .lock-screen{text-align:center;padding:40px 20px;}
+    .lock-screen h1{margin:0 0 8px;font-size:26px;color:var(--text);}
+    .lock-screen p{color:var(--muted);margin:0 0 18px;}
+    .passbox{display:flex;gap:12px;justify-content:center;align-items:center;margin-bottom:12px;}
+    input[type=password]{padding:12px 14px;border-radius:10px;border:1px solid rgba(80,60,50,0.08);width:220px;font-size:16px;outline:none;background:transparent;}
+    button.primary{background:linear-gradient(180deg,var(--accent2),var(--accent));border:none;padding:11px 16px;border-radius:10px;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(200,120,100,0.12);}
+    .hint{color:#8a7a72;font-size:13px;margin-top:8px}
+    .content{display:none;gap:18px;}
+    .toprow{display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap;}
+    .title{display:flex;gap:12px;align-items:center;}
+    .title h2{margin:0;font-size:22px}
+    .subtitle{color:var(--muted);font-size:13px}
+    .audio-controls{display:flex;gap:8px;align-items:center;}
+    .letter{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.98));border-radius:14px;padding:20px;border:1px solid rgba(130,100,90,.04);box-shadow:0 6px 18px rgba(120,90,70,.06);max-height:60vh;overflow:auto;}
+    .letter p{line-height:1.6;margin:0 0 12px;color:#443734}
+    .actions{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;}
+    .btn{padding:10px 14px;border-radius:10px;border:none;cursor:pointer;background:var(--green);font-weight:600;box-shadow:0 6px 12px rgba(120,150,140,0.06);}
+    .btn.secondary{background:var(--accent2);}
+    .small-note{font-size:13px;color:var(--muted);margin-top:8px}
+    .hidden-panel{display:none;margin-top:12px;}
+    .promise{margin-top:14px;background:linear-gradient(180deg,#fffefe,#fffaf9);border-radius:12px;padding:12px;border:1px solid rgba(120,80,70,0.05);}
+    @media(max-width:520px){.passbox{flex-direction:column}input[type=password]{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="scene"></div>
+  <div class="container">
+    <div class="card" id="lockCard">
+      <div class="lock-screen">
+        <h1>Hola Dicia </h1>
+        <p>Ingresa la contraseña para abrir tu regalo. (Pista: un número especial)</p>
+        <div class="passbox">
+          <input id="passInput" type="password" placeholder="Contraseña" />
+          <button class="primary" id="unlockBtn">Abrir</button>
+        </div>
+        <div class="hint" id="hintText">Si te equivocas, te quitare una dona</div>
+      </div>
+    </div>
+
+    <div class="card content" id="contentCard">
+      <div class="toprow">
+        <div class="title">
+          <div style="width:72px;height:72px;border-radius:18px;background:linear-gradient(180deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--text);font-size:20px;"><img src="sound/bolsa-de-cafe.png" width="30px"></div>
+          <div>
+            <h2>Para Dicia</h2>
+            <div class="subtitle">Feliz cumpleaños preciosa, esto es especialmente para ti</div>
+          </div>
+        </div>
+        <div class="audio-controls">
+          <audio id="bgAudio" src="sound/Sweet - Cigarettes After Sex.mp3" preload="auto" loop></audio>
+          <button id="playBtn" class="btn secondary">▶︎ Reproducir</button>
+          <button id="pauseBtn" class="btn secondary" style="display:none">⏸ Pausar</button>
+        </div>
+      </div>
+
+      <div class="letter">
+        <p>Mi querida Yamilet</p>
+        <p>De todas las fechas que me perdi y perdere, quiero que esta sea la excepcion sin embargo incluso yo dude si realmente podre ir o no, si no es este 30 ire en otra fecha pero ire aunque me encantaria verte en ese dia tan especial</p>
+        <p>Abrazo con ternura los momentos que a veces compartimos, esas conversaciones continuas o las charlas largas en WhatsApp, incluso la llamada de hoy aunque ciertamente me quede sin tiempo.</p>
+        <p>Ganas tengo de seguir dandote las palabras que solia darte pero ahora quiero recordarte dos cosas importantes que se que ya tienes siempre en cuenta.</p>
+        <p>Puedes contar conmigo para lo que sea, la complicidad que te di sigue ahi y no se ira, a veces por lo mismo que estamos ocupados no coincidimos en nuestros ratos libres pero siempre hare un tiempo para que me hables de ti. </p>
+        <p>Siempre tendras  mi apoyo, aunque hablemos mucho o poco siempre contaras con mi apoyo para todo. Recuerda lo que un dia te dije, mientras yo este aqui nunca estaras sola porque siempre estare dispuesto a protegerte.</p>
+        <p>A veces las palabras o el tiempo no alcanza cuando se trata de ti, el tiempo parece ir rapido cuando charlamos porque no alcanza, pero a su vez lento cuando hablamos de las cosas que nos gusta o nos gustaria tener, hacer o vivir. Todavia quiero saber de esos chismes, ve haciendo memoria >:c</p>
+        <p>Mi objetivo de esto es darte una sonrisa, ciertamente me limito un poco pero a partir de aqui la decision es tuya. Hay dos opciones, una que es tu regalo que prepare especialmente para ti contandote algunas cosas que hare en caso no pueda ir. Y otra donde uso las palabras que siempre use, es bajo tu responsabilidad abrila.</p>
+        <p><strong>Especialmente para ti, el loco que anda suelto - Josue</strong></p>
+
+        <div class="actions">
+          <button class="btn" id="giftBtn">Abrir mi regalo 🎁</button>
+          <button class="btn secondary" id="loveBtn">Ábreme si me amas</button>
+        </div>
+
+        <!-- Contador -->
+<div style="margin-top:16px;text-align:center;">
+  <button class="btn smile-btn" id="smileCounterBtn">
+    Sonríe si piensas en mí  (<span id="smileCount">0</span>)
+  </button>
+  <div class="small-note" id="smileMsg" style="display:none;">
+    Tu sonrisa es tan hermosa que aunque las vea <span id="smileTimes">0</span> veces no me aburrire nunca.
+  </div>
+</div>  
+
+        <!-- Gift letter -->
+        <div class="hidden-panel" id="giftPanel">
+          <h3>Tu regalo especial</h3>
+          <p>Para serte sincero considere cambiar mi regalo, trate de mantener en secreto los detalles que habia hecho pero se me escaparon jajajaja.</p>
+          <p>En el dia de las flores amarillas yo te hice un girasol a mano, planeaba llevartelo este jueves sin decirte nada pero me gano la emocion :c</p>
+          <p>Tambien te hice una chompa, no te dire el color ni el material pero te ayudara a mantenerte bien abrigada, lo hice con mucho cuidado y dedicacion, espero te vaya a gustar ya que siempre me dijiste que eres exquisita con la ropa>:c </p>
+          <p>Tambien te hice chocotejas, este regalo es el mas fragil porque tengo miedo que se vayan a derretir pero si aguantan un buen tiempo, las hice yo mismo jejejeje pero lo malo de las bolsas es que tienen olor raro.</p>
+          <p>Tambien pense en comprarte tu tomatodo, ese si lo tengo pendiente pero quiero comprarlo contigo presente.</p>
+          <p>No es por cumplir esa apuesta (o quiza si jejejeje) que quiera comparte esas donas pero tambien quiero hacerlo cuando este por alla ese mismo dia.</p>
+          <p>El otro regalo esta en el siguiente boton...</p>
+          <p>Por ultimo, te hice una caja sorpresa. En realidad esta caja la llevo planeando hace mucho tiempo y no hace mucho empece hacerla. Hice varias pero no me salieron como queria y otras se rompiernon (Wilson de mier@asfj).</p>
+          <p>Considere mandarte estos regalos por encomienda porque realmente queria que sea en tu cumpleaños, sin embargo no es porque yo no quiera pero existe la posibilidad que no vaya y para entregarte todos estos regalos te quise mandar una encomienda desde Ica a Lima para que lo recojas ya estando alla pero es muy peligroso porque se pueden maltratar los regalos y no quiero eso. La otra opcion es esperar a que yo vaya porque si no es el 30, ire otro dia pero de que ire, ire. No rompere mi promesa.Cuando leas esto, me envias un mensaje por WhatsApp cual opcion te parece mejor.</p>
+        </div>
+
+        <!-- Love letter -->
+        <div class="hidden-panel" id="lovePanel">
+          <h3>Ábreme si me amas</h3>
+          <p>A decir verdad no fue facil esconder mi cariño hechas palabras para ti, hice de todo con tal de aguantar pero si estas leyendo esto es porque quieres volver a leerlas. Te advierto que a partir de este punto sere el yo que esta enamorado de ti.</p>
+          <p>Hola mi querida Dicia, quiza te estes preguntando el porque decidi llamarte asi pero es un acronimo que cambia su significado dependiendo la ocasion pero siempre seran los mismos significados, te hablare de ellos:</p>
+          <p>Dicia</p>
+          <p>Donde siempre quiero quedarme, donde me siento seguro.</p>
+          <p>Inesperadamente logras enamorarme cada vez mas.</p>
+          <p>Cuando sonries, el mundo se calma y todo parece mejorar.</p>
+          <p>Iluminando todo a tu alrededor sin darte cuenta. Con tu brillo le diste color a mi mundo, color que pense inexistente.</p>
+          <p>Asi, simplemente siendo tu.</p>
+          <p>Y el otro significado:</p>
+          <p>Dicia</p>
+          <p>Das todo de ti cuando es necesario, incluso los momentos serios haces que se vuelvan divertidos sin esforzarte mucho.</p>
+          <p>Increible como puedes hacer lo que te propones, incluso cuando dices que no tienes de otra. Me soprendes.</p>
+          <p>Confieso que a veces siento envidia de ti, me dan ganas de clonarte.</p>
+          <p>Inteligente y torpe a su vez, muy agradable y caes mal a veces (es mentira).</p>
+          <p>Asi eres tu, la calma y el caos a su vez jajajaja, tantas maravillas se guardan en tu corazon, maravillas que me siento orgulloso por haber descubierto.</p>
+          <p>Te escribi una cancion tambien pero eso va para la siguiente carta jajaja, en caso que reciba una respuesta negativa la guardare para mi (Pero si quieres leerla o escucharme cantarla, solo dime "Si quiero" sin nada mas y yo lo hare la proxima vez que te llame)</p>
+          <p>Tu piel simboliza el color perfecto, y tus ojos sus tonalidades.</p>
+          <p>Tu sonrisa es casi perfecta, la haria perfecta si solo sonrieras para mi jejeje.</p>
+          <p>Tu voz es mi melodia favorita y tu risa mi cancion favorita</p>
+          <p>Eres tan hermosa que a veces pienso que eres la manifestacion de las diosas que otros hablan. Inteligente como atenea, hermosa como afrodita, radiante como Iris y sensata como Artemisa</p>
+          <p>Dulce, tierna y traviesa, graciosa, alegre y seria. Intrigante como si recien te fuera a conocer.  Curiosa y muy carismatica cuando dejas ver esa parte tuya. Interesante y buena honda, a veces distante. Aunque sigan pasando años sigues siento tu y de alguna manera u otra me enamoro mas. Pues para mi aunque estes lejos te siento cerca.</p>
+          <p>Siempre te eh buscado para llorar en tus brazos y sentir tus abrazos, eso queria yo, eso quiero yo... te lo admito, lo debo decir: Te amo mucho</p>
+          <p>Te amo tanto que cada palpitar mio simboliza cada beso que te quiero dar, si el destino hizo que me enamorara de alguien que esta lejos de mi, es un desafio que estoy dispuesto afrontar.</p>
+          <p>A partir de aqui hay otra carta, si leiste lo anterior espero haberte sacado una sonrisa preciosa, pues ahora te quiero dar otra cosa desde el fondo de mi corazon.</p>
+          <button class="btn" id="promiseBtn">Una promesa 💍</button>
+          <div class="hidden-panel" id="promisePanel">
+            <div class="promise">
+              <strong>Mi promesa para ti:</strong>
+              <p>Yo me prometi muchas cosas que ahora soy incapaz de romper, unas por motivacion propia y otras que se que jamas rompere. Te prometi muchas cosas que rompi en algun momento, no soy bueno haciendo promesas pero hay cosas que puedo prometer con toda la seguiridad del mundo, aqui te las dejo:</p>
+              <p>Prometo ser el hombro donde puedas llorar sin sentirte presionada, siempre te protegere.</p>
+              <p>Prometo no alejarme de ti, pues contigo me senti y me siento bien ya que lo negativo nunca supero a lo positivo.</p>
+              <p>Eres mi primer amor, quiza pienses que es algo ridiculo pero no mi amor, siempre ocupaste ese lugar en mi vida porque siempre te pertenecio hasta que llegaste a mi. Y sabes, prometo amarte sin control porque si de algo estoy seguro es que no te dejare de amar.</p>
+              <p>Prometo verte y aunque no me dejes hacer muchas de las cosas que me gustaria hacer, siempre estare feliz haciendo lo que a ti te haga sentir comoda.</p>
+              <p><strong>Te amo mucho, Yamilet.</strong></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PASSWORD="3010";
+    const passInput=document.getElementById("passInput");
+    const unlockBtn=document.getElementById("unlockBtn");
+    const hint=document.getElementById("hintText");
+    const lock=document.getElementById("lockCard");
+    const content=document.getElementById("contentCard");
+    const bgAudio=document.getElementById("bgAudio");
+    const playBtn=document.getElementById("playBtn");
+    const pauseBtn=document.getElementById("pauseBtn");
+
+    unlockBtn.onclick=tryUnlock;
+    passInput.onkeyup=(e)=>{if(e.key==="Enter")tryUnlock();};
+    function tryUnlock(){
+      if(passInput.value.trim()===PASSWORD){
+        lock.style.display="none";content.style.display="block";playAudio();
+      }else{
+        hint.textContent="Ups, esa no es la contraseña. Inténtalo otra vez 💕";
+        passInput.value="";passInput.focus();
+      }
+    }
+    function playAudio(){bgAudio.play().then(()=>{playBtn.style.display="none";pauseBtn.style.display="inline-block";})
+      .catch(()=>{playBtn.style.display="inline-block";pauseBtn.style.display="none";});}
+    function pauseAudio(){bgAudio.pause();playBtn.style.display="inline-block";pauseBtn.style.display="none";}
+    playBtn.onclick=playAudio;pauseBtn.onclick=pauseAudio;
+
+    // botones
+    const giftBtn=document.getElementById("giftBtn"),loveBtn=document.getElementById("loveBtn"),
+          giftPanel=document.getElementById("giftPanel"),lovePanel=document.getElementById("lovePanel"),
+          promiseBtn=document.getElementById("promiseBtn"),promisePanel=document.getElementById("promisePanel");
+    function toggle(p){p.style.display=p.style.display==="block"?"none":"block";}
+    giftBtn.onclick=()=>toggle(giftPanel);
+    loveBtn.onclick=()=>toggle(lovePanel);
+    promiseBtn.onclick=()=>toggle(promisePanel);
+
+    // contador sonrisa
+    const smileBtn=document.getElementById("smileCounterBtn");
+    const smileCount=document.getElementById("smileCount");
+    const smileMsg=document.getElementById("smileMsg");
+    const smileTimes=document.getElementById("smileTimes");
+    let count=0;
+    smileBtn.onclick=()=>{
+      count++;
+      smileCount.textContent=count;
+      smileTimes.textContent=count;
+      smileMsg.style.display="block";
+    };
+
+    // corazones flotantes
+    const scene=document.querySelector(".scene");
+    for(let i=0;i<14;i++){
+      const h=document.createElement("div");
+      h.className="heart";
+      h.style.left=Math.random()*100+"vw";
+      h.style.top=(90+Math.random()*40)+"vh";
+      h.style.animationDuration=(14+Math.random()*12)+"s";
+      h.style.animationDelay=(Math.random()*-20)+"s";
+      const size=14+Math.random()*36;
+      h.style.width=h.style.height=size+"px";
+      scene.appendChild(h);
+    }
+  </script>
+</body>
+</html>
